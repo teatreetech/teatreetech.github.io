@@ -18,7 +18,10 @@ jobs:
       - name: Materialize local branches
         run: |
           for ref in $(git for-each-ref --format="%(refname)" refs/remotes/origin | grep -v "refs/remotes/origin/HEAD"); do
-            git branch --force "${ref#refs/remotes/origin/}" "$ref"
+            branch="${ref#refs/remotes/origin/}"
+            if ! git show-ref --verify --quiet "refs/heads/$branch"; then
+              git branch --force "$branch" "$ref"
+            fi
           done
           git branch -a
 
